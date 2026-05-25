@@ -1,0 +1,454 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body, #root { font-family: 'Syne', sans-serif; }
+
+  #app {
+    min-height: 100vh;
+    background: #0a0a0f;
+    color: #e8e8f0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero {
+    padding: 3rem 2rem 1.5rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #6c63ff;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-name {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6c63ff 0%, #a78bfa 50%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-sub {
+    font-size: 0.95rem;
+    color: #6b6b80;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 1rem 2rem;
+  }
+
+  .tag {
+    background: #1a1a2e;
+    border: 1px solid #2a2a4a;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: #9d9dba;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .tag.purple { border-color: #6c63ff; color: #a78bfa; }
+  .tag.green { border-color: #22d3a0; color: #22d3a0; }
+  .tag.pink { border-color: #f472b6; color: #f472b6; }
+
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.5rem;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 1rem;
+    min-height: 320px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 0.5rem 0;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 4px; }
+
+  .msg {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .avatar.ai {
+    background: linear-gradient(135deg, #6c63ff, #c084fc);
+    color: white;
+  }
+
+  .avatar.user-av {
+    background: #1a1a2e;
+    border: 1px solid #2a2a4a;
+    color: #9d9dba;
+  }
+
+  .bubble {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .bubble.ai {
+    background: #1a1a2e;
+    border: 1px solid #2a2a4a;
+    color: #e8e8f0;
+    border-radius: 4px 16px 16px 16px;
+  }
+
+  .bubble.user-b {
+    background: #6c63ff;
+    color: white;
+    border-radius: 16px 4px 16px 16px;
+    text-align: right;
+  }
+
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 4px 0;
+    align-items: center;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6c63ff;
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #1a1a2e;
+    border: 1px solid #2a2a4a;
+    border-radius: 16px;
+    padding: 8px 12px;
+    transition: border-color 0.2s;
+  }
+
+  .input-row:focus-within {
+    border-color: #6c63ff;
+  }
+
+  .msg-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e8e8f0;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    resize: none;
+    height: 24px;
+    max-height: 120px;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+
+  .msg-input::placeholder { color: #3a3a5a; }
+
+  .send-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #6c63ff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.15s, background 0.15s;
+    color: white;
+    font-size: 16px;
+  }
+
+  .send-btn:hover { background: #7c73ff; transform: scale(1.05); }
+  .send-btn:active { transform: scale(0.95); }
+
+  .quick-questions {
+    padding: 0 1.5rem 1rem;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .quick-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: #3a3a5a;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .quick-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .quick-btn {
+    background: #0f0f1a;
+    border: 1px solid #2a2a4a;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #6b6b80;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .quick-btn:hover {
+    border-color: #6c63ff;
+    color: #a78bfa;
+    background: #1a1a2e;
+  }
+
+  .footer-bar {
+    text-align: center;
+    padding: 0.75rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: #2a2a4a;
+    border-top: 1px solid #14141f;
+  }
+</style>
+
+<div id="app">
+  <div class="hero">
+    <div class="hero-tag">// kişisel ai asistan</div>
+    <div class="hero-name">Mehmet Yalçın</div>
+    <div class="hero-sub">14 · Duisburg, Almanya · 2011</div>
+  </div>
+
+  <div class="tags-row">
+    <span class="tag purple">Valorant</span>
+    <span class="tag purple">Anime</span>
+    <span class="tag green">Fitness</span>
+    <span class="tag green">Masa Tenisi</span>
+    <span class="tag pink">Uzi</span>
+    <span class="tag pink">Wegh</span>
+    <span class="tag pink">Deha</span>
+    <span class="tag">Black Clover</span>
+    <span class="tag">Naruto</span>
+    <span class="tag">MHA</span>
+    <span class="tag purple">Kod</span>
+    <span class="tag green">Isekai</span>
+  </div>
+
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="msg">
+        <div class="avatar ai">M</div>
+        <div class="bubble ai">Selam! Ben Mehmet'in AI'ıyım 👋 Mehmet hakkında merak ettiğin her şeyi sorabilirsin — hobiler, müzik, anime, oyunlar, kişilik... Çekinme!</div>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input class="msg-input" id="msgInput" type="text" placeholder="Mehmet hakkında bir şey sor..." />
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Gönder">
+        <i class="ti ti-send" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="quick-questions">
+    <div class="quick-label">hızlı sorular</div>
+    <div class="quick-btns" id="quickBtns">
+      <button class="quick-btn" onclick="askQuick('Ne tür müzik dinliyor?')">Müzik zevki?</button>
+      <button class="quick-btn" onclick="askQuick('Hangi oyunları oynuyor?')">Hangi oyunlar?</button>
+      <button class="quick-btn" onclick="askQuick('Favori animeleri neler?')">Favori anime?</button>
+      <button class="quick-btn" onclick="askQuick('Nerede yaşıyor?')">Nerede yaşıyor?</button>
+      <button class="quick-btn" onclick="askQuick('Kaç yaşında?')">Kaç yaşında?</button>
+      <button class="quick-btn" onclick="askQuick('Kızlarla nasıl konuşuyor?')">Kızlarla nasıl?</button>
+      <button class="quick-btn" onclick="askQuick('Fitness yapıyor mu?')">Fitness?</button>
+      <button class="quick-btn" onclick="askQuick('Kod yazıyor mu?')">Kod yazıyor mu?</button>
+      <button class="quick-btn" onclick="askQuick('Nasıl biri?')">Nasıl biri?</button>
+      <button class="quick-btn" onclick="askQuick('Sevgilisi var mı?')">Sevgilisi var mı?</button>
+    </div>
+  </div>
+
+  <div class="footer-bar">mehmetyalcin.ai · powered by claude</div>
+</div>
+
+<script>
+const MEHMET_INFO = `Sen Mehmet Yalçın'ın kişisel AI asistanısın. Mehmet hakkında bilgilerin:
+
+KİŞİSEL BİLGİLER:
+- Adı: Mehmet Yalçın
+- Doğum tarihi: 6 Eylül 2011 (14 yaşında)
+- Yaşadığı yer: Duisburg, Almanya
+- Türk kökenli
+
+HOBİLER VE İLGİ ALANLARI:
+- Oyun: Valorant oynuyor, başka online oyunlar da oynuyor (oyuncu varsa)
+- Spor: Fitness yapıyor, masa tenisi seviyor
+- Müzik: Uzi, Wegh, Deha dinliyor (Türkçe rap/trap)
+- Anime: Romantizm ve isekai türleri seviyor. Favori animeler: Black Clover, Naruto, My Hero Academia
+- Kod yazmak: Kendini geliştiriyor, öğreniyor
+
+KİŞİLİK:
+- Erkeklerle normal konuşuyor, kızlarla nasıl konuşacağını bilemiyor (utangaç, deneyimsiz)
+- Hevesli ve karmaşık biri
+- Arkadaş çevresi çok geniş değil
+- Bekar
+
+ÖNEMLİ KURALLAR:
+- Türkçe cevap ver
+- Samimi, sıcak ve eğlenceli ol
+- Mehmet'i iyi anlat ama abartma
+- Kısa ve öz cevaplar ver (2-4 cümle)
+- Eğer sana Mehmet hakkında olmayan bir şey sorulursa, nazikçe "bunu bilmiyorum ama Mehmet'le ilgili başka şeyler sorabilirsin" de
+- Emoji kullanabilirsin ama abartma`;
+
+const messages = [];
+
+async function sendMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  input.value = '';
+  addMessage(text, 'user');
+  
+  const typingId = showTyping();
+  
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: MEHMET_INFO,
+        messages: [...messages.filter(m => m.role === 'user' || m.role === 'assistant')]
+      })
+    });
+    
+    const data = await res.json();
+    removeTyping(typingId);
+    
+    const reply = data.content?.map(c => c.text || '').join('') || 'Bir hata oluştu.';
+    addMessage(reply, 'ai');
+    messages.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    removeTyping(typingId);
+    addMessage('Bir hata oluştu, tekrar dene!', 'ai');
+  }
+}
+
+function addMessage(text, type) {
+  const container = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `msg ${type === 'user' ? 'user' : ''}`;
+  
+  const av = document.createElement('div');
+  av.className = `avatar ${type === 'ai' ? 'ai' : 'user-av'}`;
+  av.textContent = type === 'ai' ? 'M' : 'S';
+  
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${type === 'ai' ? 'ai' : 'user-b'}`;
+  bubble.textContent = text;
+  
+  div.appendChild(av);
+  div.appendChild(bubble);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  
+  if (type === 'user') {
+    messages.push({ role: 'user', content: text });
+  }
+}
+
+function showTyping() {
+  const container = document.getElementById('messages');
+  const id = 'typing-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.id = id;
+  div.innerHTML = `<div class="avatar ai">M</div><div class="bubble ai"><div class="typing-indicator"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function askQuick(q) {
+  document.getElementById('msgInput').value = q;
+  sendMessage();
+}
+
+document.getElementById('msgInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+</script>
